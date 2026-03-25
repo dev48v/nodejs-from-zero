@@ -1,0 +1,46 @@
+/*
+ * =============================================
+ * STEP 1: Entry Point - app.js
+ * =============================================
+ * This is the starting point of our application.
+ * It creates an Express server, loads environment variables,
+ * and starts listening for HTTP requests.
+ *
+ * KEY CONCEPTS:
+ *   - Express is a minimal web framework for Node.js (like Spring Boot for Java)
+ *   - dotenv reads .env file and puts values into process.env
+ *   - We use app.listen() to start the server on a port
+ *   - app.use(express.json()) tells Express to parse JSON request bodies
+ */
+
+// Load .env FIRST — before anything else uses process.env
+// WHY first? Because other modules (like database.js) will read process.env at import time
+require('dotenv').config();
+
+const express = require('express');  // The web framework — handles HTTP requests/responses
+
+const app = express();  // Create an Express application instance
+
+// --- Middleware ---
+// express.json() parses incoming JSON bodies (like POST/PUT requests)
+// WHY? Without this, req.body would be undefined when clients send JSON
+app.use(express.json());
+
+// --- Health Check Route ---
+// A simple GET / route so we can verify the server is running
+// WHY? It's the first thing you test — "is the server alive?"
+app.get('/', (req, res) => {
+    res.json({
+        message: 'Node.js + Express Product API is running!',
+        version: '1.0.0'
+    });
+});
+
+// --- Start Server ---
+const PORT = process.env.PORT || 3000;  // Read from .env, fallback to 3000
+
+app.listen(PORT, () => {
+    // This callback fires once the server is ready to accept connections
+    console.log(`Server is running on http://localhost:${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+});

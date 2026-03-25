@@ -1,0 +1,18 @@
+{
+  "name": "nodejs-from-zero",
+  "version": "1.0.0",
+  "description": "Product CRUD REST API built from zero with Node.js + Express + MySQL",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js"
+  },
+  "keywords": ["nodejs", "express", "mysql", "crud", "rest-api", "from-zero"],
+  "author": "dev48v",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0"
+  }
+}
