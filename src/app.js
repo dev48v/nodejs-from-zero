@@ -19,6 +19,7 @@ require('dotenv').config();
 
 const express = require('express');  // The web framework — handles HTTP requests/responses
 const { initializeDatabase } = require('./config/database');  // STEP 2: DB setup function
+const productRoutes = require('./routes/productRoutes');      // STEP 7: Product API routes
 
 const app = express();  // Create an Express application instance
 
@@ -39,6 +40,11 @@ app.get('/', (req, res) => {
 
 // --- Start Server ---
 const PORT = process.env.PORT || 3000;  // Read from .env, fallback to 3000
+
+// --- STEP 7: Mount Product Routes ---
+// WHY '/api/products'? RESTful convention: /api prefix + resource name (plural)
+// All routes in productRoutes.js are now accessible under /api/products
+app.use('/api/products', productRoutes);
 
 // STEP 2: Initialize the database BEFORE starting the server
 // WHY async startup? We need the DB tables to exist before accepting requests
