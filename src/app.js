@@ -20,6 +20,7 @@ require('dotenv').config();
 const express = require('express');  // The web framework — handles HTTP requests/responses
 const { initializeDatabase } = require('./config/database');  // STEP 2: DB setup function
 const productRoutes = require('./routes/productRoutes');      // STEP 7: Product API routes
+const errorHandler = require('./middleware/errorHandler');    // STEP 8: Global error handler
 
 const app = express();  // Create an Express application instance
 
@@ -45,6 +46,11 @@ const PORT = process.env.PORT || 3000;  // Read from .env, fallback to 3000
 // WHY '/api/products'? RESTful convention: /api prefix + resource name (plural)
 // All routes in productRoutes.js are now accessible under /api/products
 app.use('/api/products', productRoutes);
+
+// --- STEP 8: Global Error Handler ---
+// WHY after all routes? Express processes middleware in order — errors from routes bubble down here
+// WHY not before routes? If placed before, it would never catch route errors (they haven't happened yet)
+app.use(errorHandler);
 
 // STEP 2: Initialize the database BEFORE starting the server
 // WHY async startup? We need the DB tables to exist before accepting requests
