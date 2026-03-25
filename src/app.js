@@ -18,6 +18,7 @@
 require('dotenv').config();
 
 const express = require('express');  // The web framework — handles HTTP requests/responses
+const { initializeDatabase } = require('./config/database');  // STEP 2: DB setup function
 
 const app = express();  // Create an Express application instance
 
@@ -39,8 +40,17 @@ app.get('/', (req, res) => {
 // --- Start Server ---
 const PORT = process.env.PORT || 3000;  // Read from .env, fallback to 3000
 
-app.listen(PORT, () => {
-    // This callback fires once the server is ready to accept connections
-    console.log(`Server is running on http://localhost:${PORT}`);
-    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-});
+// STEP 2: Initialize the database BEFORE starting the server
+// WHY async startup? We need the DB tables to exist before accepting requests
+initializeDatabase()
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`Server is running on http://localhost:${PORT}`);
+            console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+        });
+    })
+    .catch((err) => {
+        // If the DB connection fails, crash immediately — don't start a broken server
+        console.error('Failed to initialize database:', err.message);
+        process.exit(1);
+    });
